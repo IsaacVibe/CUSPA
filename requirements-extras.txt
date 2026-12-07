@@ -1,0 +1,5 @@
+-r requirements.txt
+jupyterlab
+ipykernel
+ipywidgets
+fitsio  # Legacy multi_plot / combine_fits3 only.

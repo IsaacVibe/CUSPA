@@ -1,0 +1,13 @@
+{
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.recipes": [
+    { "name": "Showcase: XeLaTeX (latexmk -cd)", "tools": ["showcase-xelatex"] }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "showcase-xelatex",
+      "command": "latexmk",
+      "args": ["-cd", "-xelatex", "-interaction=nonstopmode", "-file-line-error", "-halt-on-error", "-synctex=1", "%DOCFILE_EXT%"]
+    }
+  ]
+}

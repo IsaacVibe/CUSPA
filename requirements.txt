@@ -1,0 +1,10 @@
+# Core, figures, physical calibration and synthetic regression tests.
+numpy
+scipy
+astropy
+matplotlib
+pandas
+pytz
+ephem
+pillow
+tqdm

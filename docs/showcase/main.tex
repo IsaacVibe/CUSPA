@@ -1,0 +1,42 @@
+% Build with latexmk -cd -xelatex main.tex (see project README).
+\documentclass[UTF8,fontset=fandol,11pt,linespread=1.16]{ctexart}
+\usepackage[a4paper,left=20mm,right=20mm,top=17mm,bottom=19mm]{geometry}
+\usepackage{graphicx,xcolor,fancyhdr,booktabs,tabularx}
+\definecolor{ink}{HTML}{163344}
+\definecolor{accent}{HTML}{006C70}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[L]{\small\color{accent}FAST 单脉冲测量软件\quad /\quad 科研应用}\fancyfoot[R]{\small\thepage\,/\,2}\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\color{ink}
+\newcommand{\tagline}[1]{{\small\bfseries\color{accent}#1}\par}
+\newcommand{\headline}[1]{{\LARGE\bfseries #1}\par}
+\newcommand{\capline}[1]{{\small #1}\par}
+\begin{document}
+
+\tagline{核心测量方法\quad /\quad 脉冲划分与双尺子带宽测量}
+\headline{一张切片里，哪些信号应该算作同一次爆发？}
+
+以 FRB 20240114A 的 B04405 切片为例：一条动态谱里往往挤着多个起伏的信号峰，但并不是每个峰都对应一次独立爆发。算法先对轮廓上的显著峰值做高斯拟合，再检查相邻两峰之间的“谷底”是否跌落得足够深、且两峰间距是否超过脉宽——满足条件才拆分为两次独立爆发，否则合并记作同一爆发内的多个子成分。锁定每次爆发的时间窗后，再提取各自频谱并同时用两把“尺子”测量有效频段：一把取高斯拟合峰值 10\% 处的边界，另一把用经噪声门槛检验的累计能量分布（CDF）直接圈定能量集中区间，避免不对称或贴近频带边缘的窄带信号被切偏。
+
+\begin{center}\includegraphics[width=\linewidth]{figures/apjs-figure-1.pdf}\end{center}
+\capline{\textbf{图 1.} BPanalysis 的 ApJS 草稿 Figure~1 原图。(a) 时间轮廓中标出算法识别的 6 次爆发，\textbf{S} 代表单成分、\textbf{C} 代表复合成分；(b) 对应时频动态谱，虚线方框标示每次爆发的时间窗与测光频段，空白横带为因射频干扰而屏蔽的频率通道；(c)、(d) 对比第 4、5 次爆发的频谱边界：金色点划线为高斯拟合峰值 10\% 处，蓝色阴影为经噪声检验的 CDF 有效频段。}
+
+\tagline{科研应用 01\quad /\quad BPanalysis 频谱群体统计}
+\headline{FRB 爆发偏爱哪些频率？}
+
+不同文献对“一次爆发”的切分和带宽定义各不相同，导致跨时期对比往往口径不一。BPanalysis 用同一套脉冲划分与频段测量标准，重新处理了 FAST 的 6 组观测数据，为 5 个重复快速射电暴源建立了统一的时间、频率与能量参数表。ApJS 草稿共收录 \textbf{18133 条}重新划分后的爆发记录，其中 \textbf{12033 条}来自 FRB 20240114A。
+
+\textbf{这套代码做了什么？} 先从原始 PSRFITS 数据中按爆发时刻裁切片段，并校正星际介质引起的高低频到达时间差（消色散）；再用 \texttt{SPanalysis\_V2} 自动拆分单次脉冲成分、测量持续时间与有效发射频段。历史样本借用已发表文献的流量标尺对齐能量口径，随后将上万条爆发的频段按观测时间依次排布，即可直接看清该源在 FAST 的 1.0--1.5 GHz 频段内最常在哪一段“发声”。
+
+\newpage
+\begin{center}\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{figures/frequency-evolution.pdf}\end{center}
+\capline{\textbf{图 2.} FRB 20240114A 在超 200 天观测跨度内的频率覆盖、窄谱爆发占比、两个优选频段的出现比例以及爆发率（自上而下）。横轴按观测先后等距排列，刻度标出实际观测日期（MJD）。来源：BPanalysis 的 ApJS 草稿，频率成分时间演化图。}
+
+\textbf{读图结果。} 早期观测中，爆发明显扎堆在低频端：覆盖 1000--1095 MHz 的比例高达约 \textbf{70\%--80\%}，而高频端（1312--1500 MHz）占比不超过约 \textbf{10\%}。当 MJD 60374 附近爆发率陡增、进入极活跃期后，高频段的出现比例迅速跃升至约 \textbf{40\%--50\%}。需要说明的是，这里揭示的是不同活跃时期“爆发群体”的频率偏好迁移，而非单次爆发内部从高频向低频的瞬间漂移。
+
+\vspace{3mm}\tagline{科研应用 02\quad /\quad FRB 20251229A 的物理流量定标}
+CUSPA 用实测噪声管响应、噪声管温度和随天顶角变化的 FAST 增益，把接收机读数换成流量密度，再对时间窗积分得到能流量。2026 年 1 月 6--9 日共定标 10 次爆发。例如，1 月 7 日第 \texttt{0194} 号 FITS 内 \texttt{0.3150 s} 处的成分，在高斯频段内的峰值流量密度为 $1303.1\pm139.0$ mJy，能流量为 $1821.1\pm178.7$ mJy\,ms。
+
+\textbf{为什么这十次定标值得做？} CUSPA 给出了 FAST 探测到的较弱爆发的能流量，使它们能与 CHIME、HyperFlash 和 Northern Cross 报告的三次亮暴放在同一条累积爆发率曲线上。与另外六个活跃重复源相比，FRB 20251229A 的特殊之处不在于某一次有多亮，而在于：别的源多在高能端才变平，它在已测的低能端和高能端都很平。按单位频宽能量 $E_\nu$ 统计，高于给定能量的爆发率约按 $R(>E_\nu)\propto E_\nu^{-0.4}$ 变化：能量门槛降低十倍，预期爆发率仅增至约 2.5 倍。这提醒我们，不同重复源未必遵循同一条能量分布。若这类源构成一个子群，直接用广域巡天探测到的亮暴向暗端外推，就可能高估全天的弱暴事件率；偏差有多大，仍取决于这类源所占的比例。
+
+\vspace{3mm}\tagline{参赛软件架构与 AI 协作分工}
+本项目保留了作者经万条爆发验证的脉冲划分与频段定义，并在其上打通了从原始数据到物理测量的全流程。AI 协助完成了四路全偏振切片、噪声管仪器响应校正、法拉第旋转量度（RM）搜索的工程衔接与回归测试。软件包内置可独立运行的合成双脉冲示例（无需下载真实望远镜原始文件），一键即可核验联合偏振定标（恢复注入真值 $\mathrm{RM}=-77\ \mathrm{rad\,m^{-2}}$）与流量输出。
+\end{document}
